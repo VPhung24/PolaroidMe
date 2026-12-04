@@ -28,6 +28,25 @@ Private Cloud Compute can look at images but does not generate them. So the app 
 
 No third-party SDKs or API keys. Requests go only to Apple's Private Cloud Compute, which doesn't keep your data.
 
+## Xcode Cloud
+
+The `PolaroidMe` scheme is shared, and `ci_scripts/ci_post_xcodebuild.sh` writes TestFlight "What to Test" notes from recent commits for archived builds.
+
+The workflows themselves live in App Store Connect, not in this repo:
+
+| | **PR** | **Deploy** |
+| --- | --- | --- |
+| Start condition | Pull request changes, any source branch into `main` | Branch changes on `main` (a merged PR) |
+| Actions | Build and Test `PolaroidMe` on an iOS 27 simulator | Test on an iOS 27 simulator, then Archive iOS for App Store Connect |
+| Post-actions | GitHub status check on the PR | Upload to App Store Connect and TestFlight internal testing |
+| Other | Auto-cancel superseded builds | Auto-cancel superseded builds |
+
+Xcode Cloud uploads the build but doesn't send it to App Review; pick the build for a version in App Store Connect and submit it there (or with `asc`).
+
+To block merging until the PR workflow passes, add its check as required in the GitHub branch protection for `main`.
+
+Signing is cloud-managed, so the App ID needs the Private Cloud Compute capability turned on.
+
 ## License
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
