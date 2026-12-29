@@ -21,23 +21,18 @@ final class PolaroidViewModel {
     var selectedPromptKey = "aged"
     var includeFrame = true
 
-    private let apiService = GeminiAPIService()
+    private let pccService = PCCPolaroidService()
 
-    let polaroidFramePrompts = [
-        "frame": "Transform this photo into a vintage Polaroid instant photograph. IMPORTANT: Create a thick white Polaroid frame border around the ENTIRE image. The photo content must be completely contained INSIDE the white frame - absolutely nothing should extend beyond or outside the white borders. Make the frame thick and prominent like a real Polaroid instant photo, with the characteristic wider bottom border. The image should be scaled down to fit entirely within the frame boundaries",
-        "unframed": "Apply vintage Polaroid film effects directly to the image without adding any frame or border"
+    /// Style briefs sent to Private Cloud Compute. PCC picks film settings for the photo to match;
+    /// the frame and caption are drawn on device by `PolaroidRenderer`.
+    let polaroidStyles = [
+        "aged": "An old, weathered Polaroid that has sat in a shoebox for 40 years: yellowing, color shifts, faded edges, dust spots, subtle light leaks and visible film grain.",
+        "vibrant": "A well-preserved Polaroid from the 1980s: slightly faded but still vibrant colors, warm tones, minimal aging, subtle grain and the characteristic Polaroid palette.",
+        "dreamy": "A dreamy, romantic Polaroid: rich saturated colors with soft golden-hour warmth, a gentle rainbow light leak, a soft vignette and a touch of grain. Vibrant, not washed out, with warm pink and amber tones."
     ]
 
-    let polaroidStylePrompts = [
-        "aged": "Make this look like an old, weathered Polaroid that's been sitting in a shoebox for 40 years. Add yellowing, slight color shifts, dust spots, fading around edges, and authentic wear marks. Include subtle light leaks and film grain.",
-        "vibrant": "Create a well-preserved vintage Polaroid from the 1980s with slightly faded but still vibrant colors, warm tones, minimal aging, subtle film grain, and that characteristic Polaroid color palette.",
-        "dreamy": "Create a dreamy, romantic Polaroid with rich, saturated colors enhanced by soft golden hour lighting. Add subtle rainbow light leaks, a gentle vignette, and a touch of film grain. Keep colors vibrant but with a soft, magical quality - not washed out or faded. Include warm pink and amber tones with preserved detail and contrast."
-    ]
-
-    var combinedPrompt: String {
-        let framePrompt = includeFrame ? polaroidFramePrompts["frame"]! : polaroidFramePrompts["unframed"]!
-        let stylePrompt = polaroidStylePrompts[selectedPromptKey] ?? polaroidStylePrompts["aged"]!
-        return "\(framePrompt). \(stylePrompt)"
+    var selectedStyle: String {
+        polaroidStyles[selectedPromptKey] ?? polaroidStyles["aged"]!
     }
 
     func loadSelectedPhoto() async {
@@ -61,8 +56,11 @@ final class PolaroidViewModel {
         isProcessing = true
 
         do {
-            let prompt = combinedPrompt
-            transformedImage = try await apiService.transformImage(image, prompt: prompt)
+            transformedImage = try await pccService.transformImage(
+                image,
+                style: selectedStyle,
+                includeFrame: includeFrame
+            )
             isProcessing = false
         } catch {
             isProcessing = false

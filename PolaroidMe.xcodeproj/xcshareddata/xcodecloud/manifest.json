@@ -1,0 +1,9 @@
+{
+  "id" : "f73329c8-d2c5-497e-9cf5-86714d88d843",
+  "targets" : [
+    {
+      "id" : "8e1cfd9b-3e2d-4252-8564-fe8cb13df059",
+      "name" : "PolaroidMe"
+    }
+  ]
+}
